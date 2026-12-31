@@ -15,7 +15,7 @@ import zipfile
 REPO = Path(__file__).resolve().parents[1]
 SRC = REPO / 'setup'
 PINS = json.loads((REPO / 'release/upstream.json').read_text())
-VERSION = '0.4.0~rc3'
+VERSION = '0.4.0~rc5'
 INDEX = 'kcc20-indexer-0.2.2'
 NODE = 'node-v24.24.0-'
 RUNTIMES = {
@@ -152,7 +152,7 @@ def tar(directory):
     return blob
 
 def deb(assets,work,out):
-    target=out/('td-osp_'+VERSION+'_amd64.deb')
+    target=out/('td-osp_'+VERSION.replace('~','-')+'_amd64.deb')
     tree=work/'data'
     root=tree/'opt/td-osp'
     payload(assets,root,False)
@@ -176,7 +176,7 @@ done
 Version: {VERSION}
 Architecture: amd64
 Maintainer: Token Depot <info@token-depot.co>
-Depends: systemd, libc6 (>= 2.39), libstdc++6, libgcc-s1
+Depends: systemd, util-linux, mount, passwd, libc6 (>= 2.39), libstdc++6, libgcc-s1
 Section: utils
 Priority: optional
 Description: Operator Setup preview for Kaspa and KCC20
@@ -230,4 +230,6 @@ if __name__=='__main__':
         target=(deb if args.target=='deb' else exe)(args.assets.resolve(),Path(td),dest)
     stamp=hashlib.sha256(target.read_bytes()).hexdigest()+'  '+target.name+'\n'
     write(Path(str(target)+'.sha256'),stamp)
+    if args.target=='deb':
+        write(dest/'SHA256SUMS.txt',stamp)
     print(stamp,end='')

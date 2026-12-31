@@ -1,10 +1,17 @@
-# Token Depot for Windows 11 · Mainnet Indexer
+# Token Depot Mainnet Node and KCC20 Indexer
 
-**[Download the Windows 11 ZIP](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.4/TokenDepot-Indexer-0.4.0-rc4-Windows-11-x64.zip)**   ·   [Checksums](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.4/SHA256SUMS.txt)   ·   [Test results](TESTING.md)   ·   [Ubuntu instructions](#ubuntu-2404-lts)
+**Run a Kaspa v2.3.0 node and Indexer, or add the Indexer to a compatible running node.** Both installers can detect a local Mainnet node, let you choose a data drive and automatically check new results against Token Depot's separate node. The software is free. No account, wallet or router changes are needed.
 
-Free pilot for Windows 11 x64. Leave MyKAI running. If you have already installed a Token Depot v2.3 node, start it before you open Setup. **You only need to choose where the new data goes.** Mainnet verification connects to Token Depot automatically. No account, wallet, server address or router changes are required.
+| Choose your computer | Download | Setup guide | Verify |
+| --- | --- | --- | --- |
+| Windows 11 x64 | [Windows ZIP · RC4](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.4/TokenDepot-Indexer-0.4.0-rc4-Windows-11-x64.zip) | [Windows instructions](#install-on-windows) | [SHA-256](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.4/SHA256SUMS.txt) |
+| Ubuntu 24.04 LTS amd64 | [Ubuntu DEB · RC5](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.5/td-osp_0.4.0-rc5_amd64.deb) | [Ubuntu instructions](#ubuntu-2404-lts) | [SHA-256](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.5/SHA256SUMS.txt) |
+
+These are **unsigned Mainnet pilot releases**. Check your download before running it and back up important data. The Indexer signs local updates covering KCC20 activity from the point it starts. A fresh node needs time to sync. [What we tested and what remains untested](TESTING.md)
 
 ## Install on Windows
+
+Leave MyKAI running. If you have already installed a Token Depot v2.3 node, start it before you open Setup. You only need to choose where the new data goes.
 
 1. **Download and unzip.** Use the Windows ZIP above. Right-click it, choose **Extract All** and open the extracted folder. Keep a backup of important files. This pilot is unsigned. Windows may say **Unknown publisher**. [Check the download](#check-the-download) before running it. Leave Windows protection turned on.
 2. **Open Setup.** Double-click `TokenDepot-Indexer-0.4.0-rc4-win11-x64.exe`. Approve the Windows administrator prompt only if you trust the verified file. Leave the progress window open while Setup checks your PC. This can take a couple of minutes.
@@ -35,38 +42,43 @@ Get-FileHash .\TokenDepot-Indexer-0.4.0-rc4-win11-x64.exe -Algorithm SHA256
 
 Match each result with the line for that file. The letters can be upper or lower case. A matching checksum checks file integrity. It cannot identify the publisher. Stop if anything differs or you are unsure of the source.
 
-### How verification works
+## Ubuntu 24.04 LTS
+
+**[Download the Ubuntu DEB · RC5](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.5/td-osp_0.4.0-rc5_amd64.deb)** · [SHA-256 file](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.5/SHA256SUMS.txt)
+
+Use a 64-bit Intel or AMD computer with Ubuntu 24.04 LTS and systemd. Start your existing v2.3.0 Mainnet node first if you have one. Allow **36 GiB free for Indexer only** or **136 GiB for Node + Indexer**, plus room for growth. For an earlier td-osp installation, keep using its original setup and retain your data. This package is for a new installation.
+
+1. **Check the download.** Open a terminal in the folder where you saved the DEB. Run the following command.
+
+   ```sh
+   sha256sum td-osp_0.4.0-rc5_amd64.deb
+   ```
+
+   The result must match `3327f46e5482e9a6b467bdaccf98662420730a655ec968f9fa59d4c15ca60b75`. Stop if it differs. The package is unsigned. A checksum checks file integrity and cannot establish who created it.
+
+2. **Open setup.** Run each command in order. Stop if any step reports an error.
+
+   ```sh
+   sudo dpkg -i ./td-osp_0.4.0-rc5_amd64.deb
+   sudo osp-setup verify
+   sudo osp-setup install
+   ```
+
+3. **Press Enter for Mainnet automatic.** If Setup finds your compatible node, it offers **Indexer only**. Otherwise it offers **Node + Indexer** with a separate v2.3.0 node. If you expected an existing node, cancel and check it first. For a custom port use **More options**. Keep automatic Mainnet verification for a simple setup.
+4. **Choose your drive number.** Check the name and free space. `/var/lib` uses the filesystem holding that folder. For a separate drive, have it mounted persistently under a name such as `/mnt/indexdata` before setup. Eligible drives use ext4, XFS or Btrfs with a persistent UUID and a root-owned mount point protected against other users writing to it. Setup never formats a disk. Keep it connected after installation.
+5. **Review the plan.** Type `INSTALL` and press Enter to start. Pressing Enter alone at this final prompt cancels the service installation.
+
+![Example showing automatic Mainnet setup and the number for a separate Ubuntu data drive](docs/ubuntu.svg)
+
+**Check progress** with `sudo osp-setup status`. New services start at boot. Keep any separately managed node running. Wait for both nodes to sync and the snapshot number to advance. For details, run `sudo journalctl -u osp-indexer-mainnet -n 30 --no-pager`. See [verification](#how-verification-works) and [recovery](#check-progress-and-recover) below.
+
+## How verification works
 
 Setup checks local Mainnet nodes on the Token Depot and standard Borsh ports (38110 and 17110) for v2.3.0 and UTXO indexing. Existing nodes need covenant indexing for full operation. The Indexer gets data locally. Token Depot's separate node checks Mainnet through HTTPS. Requests include public block references, counts and a random request ID. As with any HTTPS connection the server sees your IP address. Your wallet, signing key and database stay on your machine. If either source is unavailable, disagrees or reaches a usage limit, wait for fresh verified results. The Indexer signs updates locally and covers KCC20 activity from its starting point forward. Automatic checks cover recent blocks. A prolonged outage can put a saved checkpoint outside the service window. If updates stay stale after both nodes catch up, keep your data and contact the operator before attempting recovery.
 
 ### More options
 
-Use the first screen for automatic Windows Mainnet setup. **More options** also supports custom local ports, Testnet-10 and both networks. Keep **Automatic** for Mainnet or enter your own separate verifier. For Testnet-10 and the Ubuntu RC3 Indexer you need a second synced v2.3.0 Borsh source on each selected network. Use a bare `wss://host:port/` address or a local `ws://127.0.0.1:port/` tunnel to an independent operator. Keep the tunnel running after reboot. A JSON address, a peer port or a second address for the same node cannot provide independent verification. Both networks need 52 GiB free for Indexers or 252 GiB for two pairs. Check the [pilot limits](TESTING.md) before relying on either setup.
-
-## Ubuntu 24.04 LTS
-
-**[Download Ubuntu amd64 RC3](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.3/td-osp_0.4.0-rc3_amd64.deb)**  ·  [Ubuntu checksums](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.3/SHA256SUMS.txt)
-
-The Ubuntu installer still uses manual source selection. Allow 36 GiB free for the Indexer, 120 GiB for the node or 136 GiB for the pair on one network.
-
-![Illustrated Ubuntu terminal choices](docs/ubuntu.svg)
-
-1. Download the **DEB**, then run the checksum command in that folder. Compare the result before running either administrator command.
-
-   ```sh
-   sha256sum td-osp_0.4.0-rc3_amd64.deb
-   ```
-
-2. Install the tools, verify them and start the interactive wizard.
-
-   ```sh
-   sudo dpkg -i ./td-osp_0.4.0-rc3_amd64.deb
-   sudo osp-setup verify
-   sudo osp-setup install
-   ```
-
-3. Select **1** for Indexer only, **2** for Node + Indexer or **3** for Node only. Choose **1** for Mainnet. Press Enter for `/var/lib` or name an existing, persistent local mount such as `/mnt/indexdata`. Use ext4, XFS or Btrfs, with a root-owned mount point protected against other users writing to it. Setup checks the filesystem identity before reuse.
-4. Provide the requested endpoints. Review the plan, type `INSTALL` to continue or press Enter to cancel. Check with `sudo osp-setup status`. For the Mainnet Indexer, inspect recent messages with `sudo journalctl -u osp-indexer-mainnet -n 30 --no-pager`.
+Use the first screen for automatic Mainnet setup. **More options** also supports custom local ports, Testnet-10 and both networks. Keep **Automatic** for Mainnet or enter your own separate verifier. Testnet-10 requires a second synced v2.3.0 Testnet-10 Borsh source. Use a bare `wss://host:port/` address or a local `ws://127.0.0.1:port/` tunnel to an independent operator. Keep the tunnel running after reboot. A JSON address, a peer port or a second address for the same node cannot provide independent verification. Node only needs 120 GiB for one network. Both networks need 52 GiB free for Indexers or 252 GiB for two pairs. Check the [pilot limits](TESTING.md) before relying on either setup.
 
 ## Check progress and recover
 

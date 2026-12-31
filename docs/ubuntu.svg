@@ -1,1 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 286" width="900" height="286" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img"><title>Illustrated Ubuntu setup choices</title><rect x="0" y="0" width="900" height="286" rx="15" fill="#11263c" stroke="none"/><text x="30" y="43" font-size="15" fill="#71dfd1" font-weight="700">TOKEN DEPOT     /     UBUNTU 24.04 LTS                             MAINNET EXAMPLE</text><text x="30" y="88" font-size="17" fill="#bdcede" font-weight="400">Components</text><text x="230" y="88" font-size="17" fill="#ffffff" font-weight="600">1   Indexer only</text><text x="511" y="88" font-size="17" fill="#b5d2de" font-weight="400">2   Node + Indexer</text><text x="30" y="130" font-size="17" fill="#bdcede" font-weight="400">Kaspa network</text><text x="230" y="130" font-size="17" fill="#ffffff" font-weight="600">1   Mainnet</text><text x="511" y="130" font-size="17" fill="#b5d2de" font-weight="400">2   Testnet-10     3   Both</text><text x="30" y="172" font-size="17" fill="#bdcede" font-weight="400">Data location</text><text x="230" y="172" font-size="17" fill="#ffffff" font-weight="600">Enter   /var/lib</text><text x="511" y="172" font-size="17" fill="#b5d2de" font-weight="400">or an existing mount under /mnt</text><text x="30" y="214" font-size="17" fill="#bdcede" font-weight="400">Connections</text><text x="230" y="214" font-size="17" fill="#ffffff" font-weight="600">Local Borsh</text><text x="511" y="214" font-size="17" fill="#b5d2de" font-weight="400">A separate Borsh witness</text><text x="30" y="256" font-size="17" fill="#bdcede" font-weight="400">Review</text><text x="230" y="256" font-size="17" fill="#ffffff" font-weight="600">INSTALL</text><text x="511" y="256" font-size="17" fill="#b5d2de" font-weight="400">Enter alone cancels</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="402" viewBox="0 0 900 402" role="img" aria-labelledby="title desc" font-family="Ubuntu, Segoe UI, Arial, sans-serif">
+  <title id="title">Ubuntu Mainnet example with an existing v2.3.0 node</title>
+  <desc id="desc">Press Enter for automatic setup, check the proposed components, choose the number next to your data drive and type INSTALL to confirm. Drive numbers vary.</desc>
+  <rect width="900" height="402" fill="#102439" rx="16"/>
+  <g font-weight="700" fill="#74e2cf" font-size="15" letter-spacing="1.6">
+    <text x="30" y="39">TOKEN DEPOT  /  UBUNTU 24.04 LTS</text>
+    <text x="870" y="39" text-anchor="end">MAINNET EXAMPLE</text>
+  </g>
+  <path d="M30 60H870 M30 206H870 M30 305H870" stroke="#385268"/>
+  <g font-size="17" fill="#bcd1e1">
+    <text x="30" y="98">Start setup</text>
+    <text x="30" y="144">Review the plan</text>
+    <text x="30" y="246">Select a drive</text>
+    <text x="30" y="344">Confirm</text>
+  </g>
+  <rect x="204" y="257" width="637" height="34" rx="6" fill="#174e54"/>
+  <g font-size="18" fill="#fff" font-weight="600">
+    <text x="218" y="98">1   Mainnet automatic</text>
+    <text x="218" y="144">Indexer only. Reusing the synced v2.3.0 node on port 38110.</text>
+    <text x="218" y="246">1   /var/lib</text>
+    <text x="218" y="280">2   /mnt/indexdata</text>
+    <text x="218" y="344" font-family="monospace" fill="#74e2cf">INSTALL</text>
+  </g>
+  <g font-size="17" fill="#c8dbe7">
+    <text x="503" y="98">Press Enter to use the default</text>
+    <text x="218" y="177">No local node detected? Check the Node + Indexer plan.</text>
+    <text x="503" y="246">45 GiB total, 43 GiB free</text>
+    <text x="503" y="280" fill="#cefff7">183 GiB total, 174 GiB free</text>
+    <text x="356" y="344">Press Enter without typing to cancel.</text>
+    <text x="218" y="375" font-size="15">Your drive numbers and available space may differ.</text>
+  </g>
+</svg>

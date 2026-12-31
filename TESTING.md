@@ -1,5 +1,22 @@
 # What we tested
 
+## Ubuntu 24.04 LTS amd64 · 0.4.0 RC5 · 31 December 2026
+
+This unsigned pilot ran in a disposable Ubuntu 24.04.5 x86-64 VM. The guest had a virtual system disk and a separate blank 188 GiB virtual disk prepared by the lab before setup. No physical disk was attached. The VM could reach only a synchronized Mainnet source through a local relay and the Token Depot HTTPS verifier.
+
+| Check | Observed result |
+| --- | --- |
+| Interactive setup | The DEB installed and verified. The terminal wizard found the running v2.3.0 node on port 38110 and offered Indexer only. The second drive was selected by number. Cancellation and an occupied lookup port left the data folder uncreated. |
+| Mainnet publication | The configured HTTPS verifier and the local source reported distinct synchronized node identities. The Indexer signed two successive local snapshots at DAA 633,353,938 and 633,354,031 with a pause and resume between them. Both selected headers agreed and both tips advanced. |
+| Verification | The same public key verified both signatures. The second snapshot linked to the first. The catalog, hints and changes matched their hashes. A modified manifest and altered catalog were rejected. |
+| Node + Indexer | After removing the Indexer service and disconnecting the local relay, the wizard offered both components. Both used the selected mount and came back active and enabled after a real guest reboot. The new node reported that it was waiting for sync. |
+| Removal | Early package removal was blocked while a managed service was present. After service removal the DEB could be uninstalled. The database remained on the mounted disk and the saved public key matched. |
+| Build | All 44 automated tests passed, including the two default local ports, storage changes, low space, conflicting services and advanced choices. Mainnet and Testnet-10 recovery fixtures passed. A second DEB was byte-identical. The package check verified both pinned executables and all 60 file hashes. |
+
+**Limits.** Live publication used a primary that was already synced. The paired install had no public peer access. Its restart test reused retained Indexer state and did not complete a fresh node sync. An existing snapshot can still be visible while the node catches up. Check that the node is synced and publications advance before relying on data. Testnet-10 and dual-network operation have no live qualification in this release. The HTTPS verifier has a shared usage limit. No wallet, production signing key, public customer route or automatic failover was involved.
+
+---
+
 ## Windows 11 x64 · 0.4.0 RC4 · 31 December 2026
 
 This is an unsigned pilot. The Windows 11 x64 test ran in a disposable virtual machine on a physical x64 host. The test used a MyKAI 0.5.8 installation running Kaspad 2.1.0 and a **virtual** 10 TB NTFS disk. No physical data disk was passed to Windows.

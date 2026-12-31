@@ -1,6 +1,6 @@
 # Build and verify the operator pilot
 
-The package builder uses local archives and checks hashes before extraction. The Windows launcher and service are built from `setup/windows`. For the published Ubuntu package, use the [RC3 source and build instructions](https://github.com/token-depot/osp-operator/blob/v0.4.0-rc.3/BUILD.md). The original Kaspa executable stays intact.
+The package builder uses local archives and checks hashes before extraction. The Windows launcher and service are built from `setup/windows`. This checkout builds Ubuntu RC5. To reproduce the published Windows ZIP with its original documents, use the [RC4 checkout](https://github.com/token-depot/osp-operator/tree/v0.4.0-rc.4). The original Kaspa executable stays intact.
 
 ## Pinned inputs
 
@@ -15,7 +15,26 @@ Use an empty assets directory. Keep the original archive names.
 
 The [builder](tools/build_osp.py) pins the archive, license and adapter preimages. It checks the original source, adapts the entry point to a service, validates two connected node identities and packages the local reader. Windows uses a service-account check and same-directory write-through moves to publish each generation. Test observers and private connection details are excluded.
 
-## Rebuild
+## Rebuild Ubuntu RC5
+
+The release used Python 3.13.5 on macOS with Node.js 24.1.0 for the fixture tests. The DEB contains the separately pinned Linux Node.js 24.24.0 runtime. Run from this checkout on a POSIX build host with `ASSETS` set to the absolute directory of pinned inputs. Use fresh output and staging directories outside the checkout. Compression can vary between toolchains.
+
+```sh
+set -eu
+: "${ASSETS:?Set ASSETS first}"
+export TMPDIR="$(mktemp -d)"
+export TD_BUILD_OUTPUT="$TMPDIR/out"
+export SOURCE_DATE_EPOCH=1798750934
+node --test tests/*.test.cjs
+python3 -IB tests/exercise.py "$ASSETS"
+python3 -IB tools/build_osp.py deb "$ASSETS"
+python3 -IB tests/check_ubuntu_deb.py "$TD_BUILD_OUTPUT"/*.deb
+cat "$TD_BUILD_OUTPUT/SHA256SUMS.txt"
+```
+
+The two release assets are `td-osp_0.4.0-rc5_amd64.deb` and `SHA256SUMS.txt`. The package manager version is `0.4.0~rc5`. The installer uses an unprivileged subprocess for read-only loopback detection. The independent HTTPS verifier runs separately.
+
+## Rebuild Windows RC4
 
 Use a POSIX build host with Python 3.13.5, Node.js 24.24.0 and, for Windows, Go 1.27.5. Keep inputs and output outside the source tree. The release was built on macOS. Exact compression and compiler outputs can vary by toolchain. Run the following from this checkout with `ASSETS` set to the absolute path of the assets directory. Use a new output directory for every build.
 
@@ -42,4 +61,4 @@ Verify the EXE after extracting the release ZIP. The packaged Windows client inc
 
 The included upstream components retain their own license files and notices. The pilot includes the installer source for inspection and rebuilding. This release does not add a separate license grant for the installer. It includes no private production endpoints, production signing keys, test executables, DOS or Oracle integration.
 
-To prepare the release assets, save the build output path and set `TD_BUILD_OUTPUT` to a new empty directory. Run `python3 -IB tools/package_pilot.py "$BUILT"` with `BUILT` set to the saved path. This bundles the EXE, illustrations and license notices. The checksum list covers the Windows ZIP and the extracted EXE.
+To prepare the Windows release assets, save the build output path and set `TD_BUILD_OUTPUT` to a new empty directory. Run `python3 -IB tools/package_pilot.py "$BUILT"` with `BUILT` set to the saved path. This bundles the EXE, illustrations and license notices. The checksum list covers the Windows ZIP and the extracted EXE.
