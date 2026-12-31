@@ -1,5 +1,6 @@
 'use strict';
 const {join}=require('node:path');
+const autoMain='https://token-depot.com/api/osp/v1/mainnet/verify';
 const nets=Object.freeze({
   mainnet:{label:'Mainnet',rpc:38110,peer:38111,lookup:38796,standard:17110},
   'testnet-10':{label:'Testnet-10',rpc:38210,peer:38211,lookup:38797,standard:17210}
@@ -30,7 +31,7 @@ function plan({network,product,sources={}}){
     const net=nets[id],item={role,id,name:'osp-'+role+'-'+id};
     if(role==='indexer'){
       const src=sources[id]||{};
-      const primary=endpoint(src.primary||local(net.rpc),true), witness=endpoint(src.witness);
+      const primary=endpoint(src.primary||local(net.rpc),true), witness=id==='mainnet'&&src.witness===autoMain?autoMain:endpoint(src.witness);
       if(roles.includes('node'))need(primary===local(net.rpc),'Use the selected managed primary.');
       for(const url of [primary,witness]){
         need(!urls.has(url),'Every primary and witness must be distinct, including across networks.');
@@ -140,4 +141,4 @@ async function activate(items,ops){
     throw Error(err.message+' — '+(held.length?'review '+held.join(', '):'new services rolled back; data kept'));
   }
 }
-module.exports={headAge,lookupStatus,managedItems,need,nets,networks,products,local,endpoint,plan,nodeArgs,commands,systemd,paired,activate};
+module.exports={autoMain,headAge,lookupStatus,managedItems,need,nets,networks,products,local,endpoint,plan,nodeArgs,commands,systemd,paired,activate};

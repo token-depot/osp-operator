@@ -1,52 +1,53 @@
-# Token Depot  ·  Kaspa Node + KCC20 Indexer
+# Token Depot for Windows 11 · Mainnet Indexer
 
-**Operator pilot 0.4.0 RC3**  ·  Windows 11 x64 and Ubuntu 24.04 LTS amd64  ·  Unsigned
+**[Download the Windows 11 ZIP](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.4/TokenDepot-Indexer-0.4.0-rc4-Windows-11-x64.zip)**   ·   [Checksums](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.4/SHA256SUMS.txt)   ·   [Test results](TESTING.md)   ·   [Ubuntu instructions](#ubuntu-2404-lts)
 
-Run the KCC20 Indexer with an existing compatible node, or install both services together. The software is free. Start with **Mainnet**. This is an early operator release. Keep a backup and read the [test results and limits](TESTING.md) before installation.
+Free pilot for Windows 11 x64. Leave MyKAI running. If you have already installed a Token Depot v2.3 node, start it before you open Setup. **You only need to choose where the new data goes.** Mainnet verification connects to Token Depot automatically. No account, wallet, server address or router changes are required.
 
-**[Download for Windows 11](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.3/TokenDepot-Indexer-0.4.0-rc3-Windows-11-x64.zip)**  ·  **[Download for Ubuntu](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.3/td-osp_0.4.0-rc3_amd64.deb)**  ·  [Checksums and release notes](https://github.com/token-depot/osp-operator/releases/tag/v0.4.0-rc.3)
+## Install on Windows
 
-## Which option do I need?
+1. **Download and unzip.** Use the Windows ZIP above. Right-click it, choose **Extract All** and open the extracted folder. Keep a backup of important files. This pilot is unsigned. Windows may say **Unknown publisher**. [Check the download](#check-the-download) before running it. Leave Windows protection turned on.
+2. **Open Setup.** Double-click `TokenDepot-Indexer-0.4.0-rc4-win11-x64.exe`. Approve the Windows administrator prompt only if you trust the verified file. Leave the progress window open while Setup checks your PC. This can take a couple of minutes.
+3. **Read the first screen.** If it says **Add the Indexer**, Setup found a compatible v2.3.0 Mainnet node and will use it. If you have only MyKAI v2.1, **Set up your node and Indexer** adds a separate v2.3.0 node. MyKAI stays in place. If you expected Setup to find an existing v2.3 node and it offers to add another, close Setup and start your existing node first.
+4. **Choose your drive.** Find the correct letter and size in the list, for example **T:   10.00 TB**. The letter can be different on your PC. Select **Install** and confirm the drive and choice. You can cancel at the confirmation prompt.
 
-| What you have | Choose | Result |
-| --- | --- | --- |
-| The Token Depot v2.3.0 Mainnet pilot is already running | **Indexer only** | Keep the current node and its existing drive. The default local Borsh address is `ws://127.0.0.1:38110/`. |
-| Another local v2.3.0 node with UTXO and covenant indexing | **Indexer only** | Enter its local Borsh wRPC address. Leave its configuration in place. |
-| Only MyKAI with Kaspad v2.1.0, or no suitable node | **Node + Indexer** | Set up a separate Kaspad v2.3.0 with its own data directory and ports. Allow time for a new sync. |
-| Ubuntu and only a node is needed | **Node only** | The Indexer and witness can be added later. |
+![Example of the Mainnet setup screen with a 10 TB drive selected](docs/windows.svg)
 
-**Using MyKAI?** Leave it installed. Setup never needs a MyKAI password, wallet, private key or chain folder. The combined option runs a second node. If you already installed the earlier Token Depot node, choose **Indexer only**. On Windows, an elevated PowerShell window can check for that service with `Get-Service osp-node-mainnet -ErrorAction SilentlyContinue`.
+**Check progress.** Keep the EXE. Open it again and select **Check status**. A new node may need a day or more to catch up. Leave the computer on and connected. The Indexer waits for both nodes, then shows the age of the last update. Services installed here start automatically after Windows restarts. Allow a few minutes. Keep any separately managed node running too.
 
-### Before downloading
+**Can't see the drive?** Setup lists existing local, fixed NTFS drives with a drive letter. It never formats, repartitions or moves existing data. Do not erase a drive to make it show up. Allow 36 GiB free for the Indexer or 136 GiB for the pair, plus space for growth. The 10 TB example is optional. Program files stay on the Windows system drive. Keep the data drive attached with its original letter.
 
-1. **Arrange a second source for each Indexer.** Ask another operator for a synced Kaspa v2.3.0 **Borsh wRPC** endpoint on the same network. Use a bare `wss://host:port/` address, or a local `ws://127.0.0.1:port/` tunnel to that separate node. Keep an authorized tunnel available after restart. A JSON endpoint, web dashboard, peer port or second address for the same node will fail validation. Avoid credentials, paths and query strings. No witness or remote account is bundled. Without two distinct synced nodes the Indexer waits.
-2. **Check space.** Allow at least 36 GiB free for Indexer only, 136 GiB for Node + Indexer or 120 GiB for Ubuntu Node only on one network. Both networks require 52, 252 or 220 GiB respectively. These are initial checks. Monitor growth, especially during sync. Reserve separate room for the OS and other applications.
-3. **Check the download.** Compare the file's SHA-256 to the corresponding entry in [SHA256SUMS.txt](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.3/SHA256SUMS.txt). The checksum detects a changed download. It does not establish publisher identity. If a hash differs or the source is uncertain, stop. Keep Windows security protections enabled.
+**Already installed an Indexer?** Use its original version of Setup. This release does not replace a previous installation. Use **More options** for Pause, Resume or Remove. Removing services preserves your databases and keys. A separately installed node and MyKAI remain under their own managers.
 
-## Windows 11
+### Check the download
 
-![Illustrated Windows data drive and witness selection](docs/windows.svg)
+Use the [release checksums](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.4/SHA256SUMS.txt). In File Explorer open the folder with the ZIP, right-click empty space and select **Open in Terminal**. In PowerShell paste this line and press Enter.
 
-1. Download the Windows **ZIP** above. Open PowerShell in the download folder and check it.
+```powershell
+Get-FileHash .\TokenDepot-Indexer-0.4.0-rc4-Windows-11-x64.zip -Algorithm SHA256
+```
 
-   ```powershell
-   Get-FileHash .\TokenDepot-Indexer-0.4.0-rc3-Windows-11-x64.zip -Algorithm SHA256
-   ```
+Repeat in the extracted folder for the installer.
 
-2. Use **Extract All**. In the extracted folder, check the EXE against the EXE checksum in the same list.
+```powershell
+Get-FileHash .\TokenDepot-Indexer-0.4.0-rc4-win11-x64.exe -Algorithm SHA256
+```
 
-   ```powershell
-   Get-FileHash .\TokenDepot-Indexer-0.4.0-rc3-win11-x64.exe -Algorithm SHA256
-   ```
+Match each result with the line for that file. The letters can be upper or lower case. A matching checksum checks file integrity. It cannot identify the publisher. Stop if anything differs or you are unsure of the source.
 
-3. If you trust the verified file, right-click the EXE and choose **Run as administrator**. Windows may report an unknown publisher. Allow a moment for Setup to check drives and services. If MyKAI stays in front, select **Token Depot | Indexer Setup** on the Windows taskbar. Keep the EXE for **Status**, **Pause**, **Resume** and **Remove**.
-4. Select the components from the table and choose **Mainnet**. Choose the existing **fixed NTFS drive** by letter, capacity and free space. A 10 TB drive may have any letter. The illustration uses T as an example. Setup creates private folders. It does not repartition, format or move your existing data. If the drive is missing from the list, stop and check the drive type. Never reformat an occupied drive to make it appear here.
-5. Confirm the local address and enter the separate witness. Click **Install**, read the services, folders and endpoints, then confirm only if they are correct. A combined install selects its own local address.
-6. Run Setup again and select **Status**. Allow time for the new node to find peers and sync. Services use automatic delayed startup. After reboot, allow a few minutes for them to appear.
+### How verification works
 
-Program files remain under `C:\Program Files\Token Depot Indexer 0.4.0-rc3`. The new database folders start with `TokenDepot-osp-` on the chosen drive. Keep the same drive attached with the same letter. For troubleshooting read `service.log` in the corresponding service folder. Avoid sharing raw logs or private keys.
+Setup checks local Mainnet nodes on the Token Depot and standard Borsh ports (38110 and 17110) for v2.3.0 and UTXO indexing. Existing nodes need covenant indexing for full operation. The Indexer gets data locally. Token Depot's separate node checks Mainnet through HTTPS. Requests include public block references, counts and a random request ID. As with any HTTPS connection the server sees your IP address. Your wallet, signing key and database stay on your machine. If either source is unavailable, disagrees or reaches a usage limit, wait for fresh verified results. The Indexer signs updates locally and covers KCC20 activity from its starting point forward. Automatic checks cover recent blocks. A prolonged outage can put a saved checkpoint outside the service window. If updates stay stale after both nodes catch up, keep your data and contact the operator before attempting recovery.
+
+### More options
+
+Use the first screen for automatic Windows Mainnet setup. **More options** also supports custom local ports, Testnet-10 and both networks. Keep **Automatic** for Mainnet or enter your own separate verifier. For Testnet-10 and the Ubuntu RC3 Indexer you need a second synced v2.3.0 Borsh source on each selected network. Use a bare `wss://host:port/` address or a local `ws://127.0.0.1:port/` tunnel to an independent operator. Keep the tunnel running after reboot. A JSON address, a peer port or a second address for the same node cannot provide independent verification. Both networks need 52 GiB free for Indexers or 252 GiB for two pairs. Check the [pilot limits](TESTING.md) before relying on either setup.
 
 ## Ubuntu 24.04 LTS
+
+**[Download Ubuntu amd64 RC3](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.3/td-osp_0.4.0-rc3_amd64.deb)**  ·  [Ubuntu checksums](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.3/SHA256SUMS.txt)
+
+The Ubuntu installer still uses manual source selection. Allow 36 GiB free for the Indexer, 120 GiB for the node or 136 GiB for the pair on one network.
 
 ![Illustrated Ubuntu terminal choices](docs/ubuntu.svg)
 

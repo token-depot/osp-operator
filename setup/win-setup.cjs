@@ -66,13 +66,15 @@ async function available(port){
     s.listen({host:'127.0.0.1',port,exclusive:true},()=>s.close(resolve));
   });
 }
-async function nodeStatus(i){
+async function nodeStatus(i,detect=false){
   const {comparisonSdk}=await import('./index/packages/td-covenant-index/v11-sdk.mjs');
   const k=await comparisonSdk(), c=new k.RpcClient({networkId:i.id,url:core.local(i.port),encoding:k.Encoding.Borsh});
   try{
     await c.connect({strategy:'fallback',blockAsyncConnect:true,timeoutDuration:1200});
-    const info=await c.getServerInfo(), peers=await c.getConnectedPeerInfo();
+    const info=await c.getServerInfo();
     need(info.networkId===i.id&&info.serverVersion==='2.3.0'&&info.hasUtxoIndex===true,'Unexpected local node');
+    if(detect)return {synced:info.isSynced===true};
+    const peers=await c.getConnectedPeerInfo();
     return (info.isSynced?'Synced':peers.peerInfo.length?'Syncing':'Finding peers')+
       ' | '+peers.peerInfo.length+' peers | DAA '+info.virtualDaaScore;
   }catch{return null}finally{await c.disconnect().catch(()=>{});c.free()}
@@ -189,7 +191,62 @@ async function status(){
   }
   return lines.join('\n\n')||'No services from this installer. Existing nodes are managed separately.';
 }
-async function apply(c){
+async function detectMainnet(existing,rows){
+  const prior=svc({name:'osp-node-mainnet'}),idx=svc({name:'osp-indexer-mainnet'});
+  if(idx)return store.mainnetChoice({existing,rows,prior,idx,detected:[]});
+  const candidates=new Set([38110,17110]);
+  const detected=[];
+  for(const port of candidates){
+    const open=await new Promise(resolve=>{
+      const socket=net.connect({host:'127.0.0.1',port});
+      const finish=ok=>{socket.destroy();resolve(ok)};
+      socket.setTimeout(900,()=>finish(false));
+      socket.once('connect',()=>finish(true)).once('error',()=>finish(false));
+    });
+    if(!open)continue;
+    const value=await Promise.race([nodeStatus({id:'mainnet',port},true),delay(4500,null)]);
+    if(!value&&port===38110)return store.mainnetChoice({existing,rows,prior,idx,occupied:true,detected});
+    if(value){detected.push({port,synced:value.synced});break}
+  }
+  let occupied=false;
+  if(!detected.length)try{await available(38110);await available(38111)}catch{occupied=true}
+  return store.mainnetChoice({existing,rows,prior,idx,occupied,detected});
+}
+function promptWindow(filename,options){
+  return execFileSync(ps,['-NoProfile','-NonInteractive','-STA','-Command',readFileSync(join(root,filename),'utf8')],
+    {encoding:'utf8',env:{...process.env,OSP_OPTIONS:JSON.stringify(options)},stdio:['ignore','pipe','pipe']}).trim();
+}
+async function quickInstall(plan,selection){
+  const c=store.quickChoice(plan,selection.drive,selection.volume);
+  const now=await detectMainnet('',volumes());
+  need(!now.blocked&&now.product===plan.product&&now.port===plan.port,
+    'Your node changed. Reopen Setup to review the new choice.');
+  return apply(c,true);
+}
+
+async function friendlyStatus(){
+  const lines=[];
+  for(const role of ['node','indexer']){
+    const name='osp-'+role+'-mainnet',label=role==='node'?'Mainnet node':'Mainnet Indexer';
+    if(!exists(file({name})))continue;
+    const item=read({name,id:'mainnet',role}),service=ours(item);
+    location(item);
+    if(service.State!=='Running'){lines.push(label+' is '+service.State.toLowerCase()+'.');continue}
+    if(role==='node'){
+      const node=await nodeStatus(item,true);
+      lines.push(node?.synced?'Your new node has caught up.':'Your new node is starting or catching up.');
+      continue;
+    }
+    const info=await core.lookupStatus(item),age=info.match(/^Snapshot \d+ is (\d+)s old/);
+    lines.push(age?'Indexer running. Last update '+age[1]+' seconds ago.':
+      /future/.test(info)?'Check your PC clock. Do not use the saved data.':
+      'Waiting for fresh data from both nodes. Keep your node running and check again later. Saved data may be out of date.');
+  }
+  if(lines.length)return lines.join('\n\n');
+  if(svc({name:'osp-indexer-mainnet'}))return 'Another installation manages your Indexer. Open its original Setup to check it.';
+  return 'No Mainnet services installed by this version. Your other apps are managed separately.';
+}
+async function apply(c,quick=false){
   const requested=store.select(c), installing=c.action==='install';
   let items=requested;
   if(!installing){
@@ -208,6 +265,11 @@ async function apply(c){
     }
     summary+='\nNew services start at boot. A new node uses disk, RAM and bandwidth to sync.';
   }else summary+='All service data and signing keys stay in place.';
+  if(quick){
+    summary='Install the '+(c.product==='both'?'new Mainnet node and Indexer':'Mainnet Indexer')+' on '+c.drive+'?\n\n'+
+      (items.some(i=>exists(meta(i)))?'Your previous Token Depot data will be reused.\n\n':'')+
+      'Verification with Token Depot is automatic. New services will start with Windows.';
+  }
   if(gui&&!dialog(summary+'\n\nMyKAI and separately installed nodes stay untouched. Continue?',true))return;
   const lock=join(cfg,'in-progress');
   need(!exists(lock),'Another action is in progress or was interrupted. Check status before recovery.');
@@ -233,6 +295,7 @@ async function apply(c){
       }
     }else for(const i of items.reverse())await (c.action==='pause'?stop(i):remove(i));
   }finally{unlinkSync(lock)}
+  if(quick&&gui)return 'Installed on '+c.drive+'. Open Setup and choose Check status any time.\n\n'+await friendlyStatus();
   return (c.action==='remove'?'Services removed. Data retained.':'Operation complete.')+'\n\n'+await status();
 }
 async function main(){
@@ -246,12 +309,18 @@ async function main(){
   need(shell('-Command',"(Get-CimInstance Win32_Processor | Select-Object -First 1).Architecture")==='9'&&
        shell('-Command',"(Get-CimInstance Win32_OperatingSystem).ProductType")==='1','Use Windows 11 on an x64 PC.');
   if(mode==='apply'&&confirm==='--confirm')return apply(JSON.parse(Buffer.from(data,'base64').toString('utf8')));
-  need(gui,'Open Setup as administrator.');
-  const options={rows:volumes(),existing:existingWindowsNode(),hasPilot:!!svc({name:'osp-node-mainnet'})};
-  const answer=execFileSync(ps,['-NoProfile','-NonInteractive','-STA','-Command',readFileSync(join(root,'choose.ps1'),'utf8')],
-      {encoding:'utf8',env:{...process.env,OSP_OPTIONS:JSON.stringify(options)},stdio:['ignore','pipe','pipe']}).trim();
+  need(gui||mode==='inspect'||mode==='quick'&&confirm==='--confirm','Open Setup as administrator.');
+  const rows=volumes(),existing=existingWindowsNode(),plan=await detectMainnet(existing,rows);
+  if(mode==='inspect')return JSON.stringify({existing,product:plan.product,port:plan.port,blocked:plan.blocked});
+  if(mode==='quick')return quickInstall(plan,JSON.parse(Buffer.from(data,'base64').toString('utf8')));
+  const selected=promptWindow('simple.ps1',plan);
+  if(!selected)return;
+  if(selected==='status')return friendlyStatus();
+  if(selected!=='more')return quickInstall(plan,JSON.parse(selected));
+  const answer=promptWindow('choose.ps1',{rows,existing,hasPilot:!!svc({name:'osp-node-mainnet'})});
   if(!answer)return;
   const c=JSON.parse(answer);
+  if(c.sources?.mainnet?.witness==='Automatic')c.sources.mainnet.witness=core.autoMain;
   return c.action==='status'?status():apply(c);
 }
 main().then(s=>{if(s){if(gui)dialog(s);else console.log(s)}}).catch(e=>{
@@ -259,4 +328,4 @@ main().then(s=>{if(s){if(gui)dialog(s);else console.log(s)}}).catch(e=>{
     (e.message||String(e)).replace(/^Command failed: [^\n]+(?:powershell\.exe|sc\.exe)[^\n]*/i,'Windows operation failed.').slice(0,850);
   if(gui)dialog(m);else console.error(m);
   process.exitCode=1;
-});
+}).then(()=>process.exit(process.exitCode||0));

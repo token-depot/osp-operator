@@ -1,6 +1,11 @@
 
 // This adapter is appended to the verified upstream operator at packaging time.
 // The service account has one private root, one fixed config and no shell inputs.
+import {remote,automatic} from './mainnet-witness.mjs';
+function witnessConnection(k,id,url){
+  if(url===automatic)return remote(id);
+  return connect(k,id,url);
+}
 import core from '../core.cjs';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
@@ -41,16 +46,25 @@ async function managed(){
       while(true){
         try{
           a=await connect(k,network,item.primary);
-          b=await connect(k,network,item.witness);
+          b=await witnessConnection(k,network,item.witness);
           await verifyPair(a,b);
+          try{await init(target,a,b)}catch(error){
+            // Retry a lost HTTPS connection only before creating any local state.
+            if(error.code!=='OSP_UNAVAILABLE'||existsSync(target)||
+               readdirSync(home).some(f=>f.startsWith('.'+network+'-init-'))){
+              await a.close();await b.close();throw Object.assign(error,{initialization:true});
+            }
+            throw error;
+          }
           break;
         }catch(e){
+          if(e.initialization)throw e;
           await a?.close();await b?.close();a=b=null;
           log('waiting',{reason:String(e.message).includes('same node')?'duplicate source':'check both synchronized v2.3.0 sources'});
           await delay(30000);
         }
       }
-      try{await init(target,a,b)}finally{await a.close();await b.close()}
+      await a.close();await b.close();
     }
     privateDir(target);file(dbfile);
     const receipt=join(home,'initialized');

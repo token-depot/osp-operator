@@ -63,6 +63,18 @@ def indexer(assets, root):
     op = op.replace('st.uid === process.getuid() && !(st.mode & 0o077)', 'protectedPath(path,st)')
     op = replace_once(op, 'witness ??= await connect(k, network, peer);',
                       'witness ??= await connect(k, network, peer);\n        await verifyPair(rpc,witness);')
+    write(root/'mainnet-witness.mjs',(SRC/'mainnet-witness.mjs').read_bytes())
+    op = replace_once(op,'witness ??= await connect(k, network, peer);','witness ??= await witnessConnection(k, network, peer);')
+    op = replace_once(op,'let interval = 2500;','let interval = peer===automatic?7500:2500;')
+    op = replace_once(op,"paired:network === 'testnet-10'","paired:network === 'testnet-10', remote:peer===automatic")
+    # The hosted verifier independently normalizes the full page. Exchange
+    # a digest for that exact page, with fresh controls on each side.
+    path=root/'packages/td-covenant-index/reorg.mjs'
+    recovery=replace_once(path.read_text(),'other,additional,paired=false','other,additional,paired=false,remote=false')
+    recovery=replace_once(recovery,'divided??(forward?await pairRead','divided??(forward&&!remote?await pairRead')
+    recovery=replace_once(recovery,'?await witness(other,from,page,depth,parent,child,width(),pair?.peer):null;',
+      '?remote?await (await other()).attest(from,page,depth,parent):await witness(other,from,page,depth,parent,child,width(),pair?.peer):null;')
+    path.write_text(recovery)
     write(root/'managed.mjs', op+(SRC/'managed-tail.mjs').read_text())
     chain = root/'packages/td-covenant-index/chain.mjs'
     raw = verify(chain.read_bytes(),'5e80afdbdc2ec35a6adf46359e16cfbe586f2ac7cfd13d3c7031b6aa84ab99c7').decode()
@@ -111,6 +123,7 @@ async function sync(path) {
         'Kaspa 2.3.0 ISC, Node.js 24.24.0, KCC20 Indexer 0.2.2 MIT. See included licenses.\n'
         'The managed entry point and chain module add local service and source checks.\n')
     if windows:
+        write(root/'simple.ps1',(SRC/'windows/simple.ps1').read_bytes())
         write(root/'choose.ps1',(SRC/'windows/choose.ps1').read_bytes())
 
 def seal(root):
@@ -201,7 +214,7 @@ def exe(assets,work,out):
     with zipfile.ZipFile(build/'launch/payload.zip','x',compression=zipfile.ZIP_DEFLATED,compresslevel=4) as z:
         for p in sorted(root.rglob('*')):
             if p.is_file():z.writestr(zipfile.ZipInfo(p.relative_to(root).as_posix()),p.read_bytes(),compress_type=zipfile.ZIP_DEFLATED,compresslevel=4)
-    target=out/'TokenDepot-Indexer-0.4.0-rc3-win11-x64.exe'
+    target=out/'TokenDepot-Indexer-0.4.0-rc4-win11-x64.exe'
     if target.exists():raise FileExistsError(target)
     compile_go('launch',target)
     return target

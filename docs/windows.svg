@@ -1,1 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 473" width="900" height="473" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img"><title>Illustrated Windows Indexer setup for the existing v2.3 pilot</title><rect x="0" y="0" width="900" height="473" rx="15" fill="#ecf3f7" stroke="none"/><text x="31" y="39" font-size="15" fill="#066567" font-weight="700">TOKEN DEPOT     /     WINDOWS 11                                    MAINNET EXAMPLE</text><text x="30" y="82" font-size="30" fill="#132943" font-weight="700">Set up your Indexer</text><text x="32" y="114" font-size="17" fill="#162E48" font-weight="400">Example for an existing Token Depot v2.3 node. Keep MyKAI running separately.</text><text x="32" y="157" font-size="15" fill="#405c71" font-weight="600">Components</text><rect x="32" y="168" width="404" height="41" rx="5" fill="#fff" stroke="#b7c7d2"/><text x="45" y="194" font-size="16" fill="#143044" font-weight="400">Indexer only</text><text x="409" y="194" font-size="16" fill="#162E48" font-weight="400">▾</text><text x="458" y="157" font-size="15" fill="#405c71" font-weight="600">Kaspa network</text><rect x="458" y="168" width="410" height="41" rx="5" fill="#fff" stroke="#b7c7d2"/><text x="471" y="194" font-size="16" fill="#143044" font-weight="400">Mainnet</text><text x="841" y="194" font-size="16" fill="#162E48" font-weight="400">▾</text><text x="32" y="240" font-size="15" fill="#405c71" font-weight="600">Data drive for new services</text><rect x="32" y="251" width="836" height="41" rx="5" fill="#fff" stroke="#b7c7d2"/><text x="45" y="277" font-size="16" fill="#143044" font-weight="400">T:      10.00 TB total      •      Choose your actual drive letter</text><text x="841" y="277" font-size="16" fill="#162E48" font-weight="400">▾</text><text x="32" y="326" font-size="15" fill="#405c71" font-weight="600">Local v2.3 node   /   Borsh</text><rect x="32" y="337" width="404" height="41" rx="5" fill="#fff" stroke="#b7c7d2"/><text x="45" y="363" font-size="16" fill="#143044" font-weight="400">ws://127.0.0.1:38110/</text><text x="458" y="326" font-size="15" fill="#405c71" font-weight="600">Independent v2.3 witness   /   Borsh</text><rect x="458" y="337" width="410" height="41" rx="5" fill="#fff" stroke="#b7c7d2"/><text x="471" y="363" font-size="16" fill="#143044" font-weight="400">Enter the other operator’s endpoint</text><rect x="32" y="408" width="158" height="43" rx="5" fill="#fff" stroke="#becfd8"/><text x="81" y="435" font-size="16" fill="#143044" font-weight="600">Status</text><rect x="201" y="408" width="158" height="43" rx="5" fill="#fff" stroke="#becfd8"/><text x="250" y="435" font-size="16" fill="#143044" font-weight="600">Pause</text><rect x="370" y="408" width="158" height="43" rx="5" fill="#fff" stroke="#becfd8"/><text x="419" y="435" font-size="16" fill="#143044" font-weight="600">Resume</text><rect x="539" y="408" width="158" height="43" rx="5" fill="#fff" stroke="#becfd8"/><text x="588" y="435" font-size="16" fill="#143044" font-weight="600">Remove</text><rect x="708" y="408" width="158" height="43" rx="5" fill="#045b5e" stroke="#becfd8"/><text x="757" y="435" font-size="16" fill="white" font-weight="600">Install</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="570" viewBox="0 0 820 570" role="img" aria-labelledby="title desc">
+<title id="title">Choose where to save the Indexer</title>
+<desc id="desc">An example shows a compatible v2.3 node and MyKAI. The operator selects their 10 TB drive, clicks Install and reopens Setup later to check status.</desc>
+<rect width="820" height="570" rx="18" fill="#102641"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<rect x="32" y="28" width="756" height="511" rx="13" fill="#f6f9fb"/>
+<g transform="translate(68 67)" fill="#142944">
+<text font-size="14" font-weight="bold" fill="#045d5c" letter-spacing="1.2">TOKEN DEPOT   /   MAINNET</text>
+<text x="680" text-anchor="end" font-size="14" fill="#445870">Windows 11 · Example</text>
+<text y="52" font-size="32" font-weight="bold">Add the Indexer</text>
+<g font-size="19"><text y="92">MyKAI stays exactly as it is. We found your Mainnet v2.3 node.</text>
+<text y="121">Only the Indexer will be added.</text>
+<text y="175" font-weight="bold">Where should we save your new data?</text>
+<rect y="192" width="680" height="52" rx="5" stroke="#045d5c" stroke-width="2.5" fill="white"/>
+<text x="20" y="225" font-weight="bold">T:</text><text x="92" y="225">10.00 TB total</text><text x="331" y="225">9,120 GB free</text>
+<path d="M634 214l9 9 9-9" fill="none" stroke="#045d5c" stroke-width="3"/>
+<text y="275" fill="#045d5c" font-size="17">Your drive may use a different letter. Check the size before installing.</text>
+<text y="326" font-weight="bold">Automatic verification</text>
+<text y="354" font-size="17">Setup checks Mainnet data with Token Depot over the Internet.</text>
+<g transform="translate(0 391)">
+<rect width="170" height="48" rx="5" stroke="#adbecf" fill="#f6f9fb"/>
+<rect x="182" width="170" height="48" rx="5" stroke="#adbecf" fill="#f6f9fb"/>
+<rect x="483" width="197" height="48" rx="5" fill="#045d5c"/>
+<g text-anchor="middle"><text x="85" y="30">More options</text><text x="267" y="30">Check status</text>
+<text x="581" y="30" font-weight="bold" fill="#fff">Install</text></g>
+</g></g></g></g></svg>

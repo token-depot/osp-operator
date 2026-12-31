@@ -1,6 +1,6 @@
 # Build and verify the operator pilot
 
-The package builder uses local archives and checks hashes before extraction. The Windows launcher and service are built from `setup/windows`. The Ubuntu package uses the same network plan, managed Indexer and source checks. The original Kaspa executable stays intact.
+The package builder uses local archives and checks hashes before extraction. The Windows launcher and service are built from `setup/windows`. For the published Ubuntu package, use the [RC3 source and build instructions](https://github.com/token-depot/osp-operator/blob/v0.4.0-rc.3/BUILD.md). The original Kaspa executable stays intact.
 
 ## Pinned inputs
 
@@ -31,16 +31,15 @@ export GOPATH="$(go env GOPATH)"
 export GOPROXY=off
 node --test tests/*.test.cjs
 python3 -IB tests/exercise.py "$ASSETS"
-python3 -IB tools/build_osp.py deb "$ASSETS"
 python3 -IB tools/build_osp.py exe "$ASSETS"
 python3 -IB tests/check_windows_exe.py "$TD_BUILD_OUTPUT"/*.exe
 echo "$TD_BUILD_OUTPUT"
 ```
 
-For Ubuntu alone skip the Go commands and the final two Windows steps. `SOURCE_DATE_EPOCH` fixes the two gzip timestamps in the Debian archive. The two installers have separate SHA-256 checksums. Verify the EXE after extracting the release ZIP.
+Verify the EXE after extracting the release ZIP. The packaged Windows client includes a fixed HTTPS address for automatic Mainnet checks. The independent verification service runs separately.
 
 ## Scope and notices
 
 The included upstream components retain their own license files and notices. The pilot includes the installer source for inspection and rebuilding. This release does not add a separate license grant for the installer. It includes no private production endpoints, production signing keys, test executables, DOS or Oracle integration.
 
-To prepare the release assets, save the build output path and set `TD_BUILD_OUTPUT` to a new empty directory. Run `python3 -IB tools/package_pilot.py "$BUILT"` with `BUILT` set to the saved path. This bundles the EXE, illustrations and license notices. It gives the DEB a download-friendly filename while preserving its contents and package version. The checksum list covers both downloads and the extracted EXE.
+To prepare the release assets, save the build output path and set `TD_BUILD_OUTPUT` to a new empty directory. Run `python3 -IB tools/package_pilot.py "$BUILT"` with `BUILT` set to the saved path. This bundles the EXE, illustrations and license notices. The checksum list covers the Windows ZIP and the extracted EXE.

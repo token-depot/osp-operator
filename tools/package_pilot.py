@@ -1,26 +1,23 @@
-"""Prepare the operator ZIP, Debian download and checksum list from a tested build."""
+"""Prepare the Windows operator ZIP and checksum list from a tested build."""
 import hashlib
 import os
 from pathlib import Path
 import runpy
-import shutil
 import sys
 import zipfile
 
 root = Path(__file__).resolve().parents[1]
 built = Path(sys.argv[1]).resolve(strict=True)
 dest = Path(os.environ['TD_BUILD_OUTPUT']).resolve(strict=True)
-exe = built/'TokenDepot-Indexer-0.4.0-rc3-win11-x64.exe'
-deb = built/'td-osp_0.4.0~rc3_amd64.deb'
-zip_target = dest/'TokenDepot-Indexer-0.4.0-rc3-Windows-11-x64.zip'
-deb_target = dest/'td-osp_0.4.0-rc3_amd64.deb'
+exe = built/'TokenDepot-Indexer-0.4.0-rc4-win11-x64.exe'
+zip_target = dest/'TokenDepot-Indexer-0.4.0-rc4-Windows-11-x64.zip'
 checks = dest/'SHA256SUMS.txt'
-assert __debug__ and not any(p.exists() for p in (zip_target,deb_target,checks))
+assert __debug__ and not any(p.exists() for p in (zip_target,checks))
 
 def stamp(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()+'  '+path.name+'\n'
 
-for binary in [exe,deb]:
+for binary in [exe]:
     assert stamp(binary) == Path(str(binary)+'.sha256').read_text()
 sys.argv=['check_windows_exe.py',str(exe)]
 payload=runpy.run_path(str(root/'tests/check_windows_exe.py'))['arc']
@@ -39,7 +36,5 @@ with zipfile.ZipFile(zip_target,'x') as z:
 with zipfile.ZipFile(zip_target) as z:
     assert z.testzip() is None and set(z.namelist())==set(files)
     assert all(z.read(n)==v for n,v in files.items())
-shutil.copyfile(deb,deb_target)
-assert deb.read_bytes()==deb_target.read_bytes()
-checks.write_text(''.join(map(stamp,(zip_target,exe,deb_target))))
+checks.write_text(''.join(map(stamp,(zip_target,exe))))
 print(checks.read_text())

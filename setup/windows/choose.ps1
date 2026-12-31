@@ -26,7 +26,7 @@ function ListBoxFor($x,$y,$w,$entries){
  foreach($line in $entries){$null=$list.Items.Add($line)}
  return $list
 }
-$null=Field Label 'TOKEN DEPOT     /     WINDOWS 11                                      0.4.0 RC3    Pilot' 24 15 620 22
+$null=Field Label 'TOKEN DEPOT     /     WINDOWS 11                                      0.4.0 RC4    Pilot' 24 15 620 22
 $header=Field Label 'Set up your Indexer' 22 39 614 42
 $header.Font=New-Object Drawing.Font('Segoe UI Semibold',20)
 $notice='Already running v2.3? Choose Indexer only. With just MyKAI v2.1, choose Node + Indexer.'
@@ -46,14 +46,14 @@ foreach($v in $disks){
 }
 $space=Field Label '' 24 258 616 25
 $null=Field Label 'Local v2.3 node   /   Borsh' 124 291 245 23
-$null=Field Label 'Independent v2.3 witness   /   Borsh' 375 291 265 23
+$null=Field Label 'Verification source' 375 291 265 23
 $null=Field Label 'Mainnet' 24 320 99 27
 $main=Field TextBox 'ws://127.0.0.1:38110/' 124 316 240 28
-$mw=Field TextBox '' 375 316 265 28
+$mw=Field TextBox 'Automatic' 375 316 265 28
 $null=Field Label 'Testnet-10' 24 360 99 27
 $test=Field TextBox 'ws://127.0.0.1:38210/' 124 356 240 28
 $tw=Field TextBox '' 375 356 265 28
-$null=Field Label 'Ask an independent operator for a secure wss://host:port address. A local ws://127.0.0.1:port tunnel to that operator also works. Both sources must sync before indexing begins.' 24 398 614 53
+$null=Field Label 'Keep Automatic for Token Depot Mainnet verification. For Testnet-10 or a custom verifier, enter an independent Borsh address.' 24 398 614 53
 $null=Field Label 'Actions below apply only to selected services installed by this setup. Removing services keeps your databases and keys. Status shows all networks.' 24 463 612 50
 function RefreshFields {
  $pair=$product.SelectedIndex -eq 1
@@ -76,7 +76,7 @@ function Submit($action){
  if($action -eq 'install'){
   if($drive.SelectedIndex -lt 0){$null=[Windows.Forms.MessageBox]::Show('Please select a data drive.');return}
   if(($mw.Enabled -and !$mw.Text.Trim()) -or ($tw.Enabled -and !$tw.Text.Trim())){
-    $null=[Windows.Forms.MessageBox]::Show('Enter an independent Borsh witness for each selected network.');return
+    $null=[Windows.Forms.MessageBox]::Show('Enter a verification source for each selected network.');return
   }
  }
  $v=$null

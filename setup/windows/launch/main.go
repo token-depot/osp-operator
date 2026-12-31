@@ -4,7 +4,6 @@ package main
 
 import (
 	"archive/zip"
-	"bufio"
 	"bytes"
 	"crypto/sha256"
 	_ "embed"
@@ -97,26 +96,41 @@ func extract(root string) error {
 }
 func run() error {
 	if !windows.GetCurrentProcessToken().IsElevated() {
+		if len(os.Args) == 1 {
+			path, err := os.Executable()
+			if err != nil {
+				return err
+			}
+			file, err := windows.UTF16PtrFromString(path)
+			if err != nil {
+				return err
+			}
+			verb, _ := windows.UTF16PtrFromString("runas")
+			return windows.ShellExecute(0, verb, file, nil, nil, windows.SW_SHOWNORMAL)
+		}
 		return fmt.Errorf("Unsigned pilot. Verify your download, then right-click and Run as administrator on Windows 11 x64.")
+	}
+	if len(os.Args) == 1 {
+		fmt.Println("Token Depot is checking your node and drives. Please wait...")
 	}
 	dir, err := windows.KnownFolderPath(windows.FOLDERID_ProgramFiles, 0)
 	if err != nil {
 		return err
 	}
-	root := filepath.Join(dir, "Token Depot Indexer 0.4.0-rc3")
+	root := filepath.Join(dir, "Token Depot Indexer 0.4.0-rc4")
 	if err = extract(root); err != nil {
 		return err
 	}
 	mode := "gui"
 	if len(os.Args) > 1 {
 		mode = os.Args[1]
-		if mode != "status" && mode != "verify" && mode != "volumes" && mode != "apply" {
+		if mode != "status" && mode != "verify" && mode != "volumes" && mode != "apply" && mode != "inspect" && mode != "quick" {
 			return fmt.Errorf("unknown option")
 		}
 	}
 	args := []string{filepath.Join(root, "setup.cjs")}
 	args = append(args, mode)
-	if mode == "apply" {
+	if mode == "apply" || mode == "quick" {
 		if len(os.Args) != 4 || os.Args[3] != "--confirm" {
 			return fmt.Errorf("confirmation required")
 		}
@@ -141,10 +155,6 @@ func main() {
 	err := run()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
-	}
-	if len(os.Args) == 1 {
-		fmt.Print("Press Enter to close. ")
-		bufio.NewReader(os.Stdin).ReadString('\n')
 	}
 	if err != nil {
 		os.Exit(1)
