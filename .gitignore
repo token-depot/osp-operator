@@ -1,0 +1,11 @@
+out/
+__pycache__/
+*.exe
+*.zip
+*.deb
+*.pem
+*.key
+*.db
+*.iso
+*.qcow2
+*.log

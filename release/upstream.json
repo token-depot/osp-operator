@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/kaspanet/rusty-kaspa/releases/tag/v2.3.0",
+  "commit": "2607c4629fe3eddad4e957247c6955358fc96e04",
+  "version": "2.3.0",
+  "win64": {
+    "name": "rusty-kaspa-v2.3.0-win64.zip",
+    "bytes": 47495266,
+    "sha256": "c5b2cfac5de85d1e75749b745175a42e6528434a20577d1db65f39fb1d23dd77",
+    "member": "kaspad.exe",
+    "memberBytes": 41767936,
+    "memberSha256": "8ba3c5d7b26124c8bf447f6f17ed57393799e555e626a2d4207a14b9eca86743"
+  },
+  "linux": {
+    "name": "rusty-kaspa-v2.3.0-linux-amd64.zip",
+    "bytes": 49613403,
+    "sha256": "f5a1c54264bf7f663c71e3bb015b0224f4f02a19df6ef85f19fae68272c0752a",
+    "member": "bin/kaspad",
+    "memberBytes": 42979552,
+    "memberSha256": "1f5a7f21727488f0b579fd996a6b900c228a01a751fd05d9465c79cce4c80899",
+    "pilotOnly": true
+  }
+}

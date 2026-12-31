@@ -1,0 +1,46 @@
+# Build and verify the operator pilot
+
+The package builder uses local archives and checks hashes before extraction. The Windows launcher and service are built from `setup/windows`. The Ubuntu package uses the same network plan, managed Indexer and source checks. The original Kaspa executable stays intact.
+
+## Pinned inputs
+
+Use an empty assets directory. Keep the original archive names.
+
+| File | Source |
+| --- | --- |
+| `rusty-kaspa-v2.3.0-win64.zip` or `rusty-kaspa-v2.3.0-linux-amd64.zip` | [Kaspa v2.3.0](https://github.com/kaspanet/rusty-kaspa/releases/tag/v2.3.0). See [archive and binary checksums](release/upstream.json). |
+| `kaspa-license` | Save the exact [upstream license](https://raw.githubusercontent.com/kaspanet/rusty-kaspa/2607c4629fe3eddad4e957247c6955358fc96e04/LICENSE) under that name. |
+| `node-v24.24.0-win-x64.zip` or `node-v24.24.0-linux-x64.tar.xz` | [Node.js 24.24.0](https://nodejs.org/dist/v24.24.0/). This runtime executes the installer and Indexer. |
+| `kcc20-indexer-0.2.2.zip` | [KCC20 Indexer v0.2.2](https://github.com/token-depot/kcc20-indexer/releases/tag/v0.2.2). Use the named release asset. |
+
+The [builder](tools/build_osp.py) pins the archive, license and adapter preimages. It checks the original source, adapts the entry point to a service, validates two connected node identities and packages the local reader. Windows uses a service-account check and same-directory write-through moves to publish each generation. Test observers and private connection details are excluded.
+
+## Rebuild
+
+Use a POSIX build host with Python 3.13.5, Node.js 24.24.0 and, for Windows, Go 1.27.5. Keep inputs and output outside the source tree. The release was built on macOS. Exact compression and compiler outputs can vary by toolchain. Run the following from this checkout with `ASSETS` set to the absolute path of the assets directory. Use a new output directory for every build.
+
+```sh
+set -eu
+: "${ASSETS:?Set ASSETS first}"
+export TMPDIR="$(mktemp -d)"
+export TD_BUILD_OUTPUT="$TMPDIR/out"
+export SOURCE_DATE_EPOCH=1798750934
+export GOROOT="$(go env GOROOT)"
+export GOPATH="$(go env GOPATH)"
+(cd setup/windows && go mod download && go mod verify)
+export GOPROXY=off
+node --test tests/*.test.cjs
+python3 -IB tests/exercise.py "$ASSETS"
+python3 -IB tools/build_osp.py deb "$ASSETS"
+python3 -IB tools/build_osp.py exe "$ASSETS"
+python3 -IB tests/check_windows_exe.py "$TD_BUILD_OUTPUT"/*.exe
+echo "$TD_BUILD_OUTPUT"
+```
+
+For Ubuntu alone skip the Go commands and the final two Windows steps. `SOURCE_DATE_EPOCH` fixes the two gzip timestamps in the Debian archive. The two installers have separate SHA-256 checksums. Verify the EXE after extracting the release ZIP.
+
+## Scope and notices
+
+The included upstream components retain their own license files and notices. The pilot includes the installer source for inspection and rebuilding. This release does not add a separate license grant for the installer. It includes no private production endpoints, production signing keys, test executables, DOS or Oracle integration.
+
+To prepare the release assets, save the build output path and set `TD_BUILD_OUTPUT` to a new empty directory. Run `python3 -IB tools/package_pilot.py "$BUILT"` with `BUILT` set to the saved path. This bundles the EXE, illustrations and license notices. It gives the DEB a download-friendly filename while preserving its contents and package version. The checksum list covers both downloads and the extracted EXE.
