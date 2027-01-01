@@ -1,5 +1,7 @@
 # What we tested
 
+See the [RC6 checklist](INDEXER-CHECKLIST.md) for Mainnet capture, pruning, recovery and package results. The prior pilots below have separate evidence.
+
 ## Ubuntu 24.04 LTS amd64 · 0.4.0 RC5 · 31 December 2026
 
 This unsigned pilot ran in a disposable Ubuntu 24.04.5 x86-64 VM. The guest had a virtual system disk and a separate blank 188 GiB virtual disk prepared by the lab before setup. No physical disk was attached. The VM could reach only a synchronized Mainnet source through a local relay and the Token Depot HTTPS verifier.

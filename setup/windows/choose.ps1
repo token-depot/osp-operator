@@ -26,7 +26,7 @@ function ListBoxFor($x,$y,$w,$entries){
  foreach($line in $entries){$null=$list.Items.Add($line)}
  return $list
 }
-$null=Field Label 'TOKEN DEPOT     /     WINDOWS 11                                      0.4.0 RC4    Pilot' 24 15 620 22
+$null=Field Label 'TOKEN DEPOT     /     WINDOWS 11                                      0.4.0 RC6    Pilot' 24 15 620 22
 $header=Field Label 'Set up your Indexer' 22 39 614 42
 $header.Font=New-Object Drawing.Font('Segoe UI Semibold',20)
 $notice='Already running v2.3? Choose Indexer only. With just MyKAI v2.1, choose Node + Indexer.'

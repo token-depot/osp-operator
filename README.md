@@ -2,6 +2,8 @@
 
 **Run a Kaspa v2.3.0 node and Indexer, or add the Indexer to a compatible running node.** Both installers can detect a local Mainnet node, let you choose a data drive and automatically check new results against Token Depot's separate node. The software is free. No account, wallet or router changes are needed.
 
+**RC6 development** — See the [Indexer checklist and incident record](INDEXER-CHECKLIST.md). Independent Mainnet capture is under test. The downloads below are the earlier pilots. Keep existing installations and their data in place.
+
 | Choose your computer | Download | Setup guide | Verify |
 | --- | --- | --- | --- |
 | Windows 11 x64 | [Windows ZIP · RC4](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.4/TokenDepot-Indexer-0.4.0-rc4-Windows-11-x64.zip) | [Windows instructions](#install-on-windows) | [SHA-256](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.4/SHA256SUMS.txt) |

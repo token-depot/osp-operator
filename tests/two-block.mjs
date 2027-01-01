@@ -22,7 +22,7 @@ const proofSource=(endpointUrl,disagree=false)=>({
   },
   prefix:async(from,limit,full)=>{
     assert.equal(from,old2.hash);
-    const blocks=path.map(({hash,time,daa,transactions})=>({hash,time,daa,transactions}));
+    const blocks=path.map(({hash,daa,time,transactions})=>({hash,daa,time,transactions}));
     if(disagree)blocks[1].time+=1;
     return full?{blocks,removed:displaced}:{added:path.map(b=>b.hash),sizes:[0,0,0],removed:displaced};
   }

@@ -117,7 +117,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	root := filepath.Join(dir, "Token Depot Indexer 0.4.0-rc4")
+	root := filepath.Join(dir, "Token Depot Indexer 0.4.0-rc6")
 	if err = extract(root); err != nil {
 		return err
 	}

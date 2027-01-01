@@ -9,8 +9,8 @@ import zipfile
 root = Path(__file__).resolve().parents[1]
 built = Path(sys.argv[1]).resolve(strict=True)
 dest = Path(os.environ['TD_BUILD_OUTPUT']).resolve(strict=True)
-exe = built/'TokenDepot-Indexer-0.4.0-rc4-win11-x64.exe'
-zip_target = dest/'TokenDepot-Indexer-0.4.0-rc4-Windows-11-x64.zip'
+exe = built/'TokenDepot-Indexer-0.4.0-rc6-win11-x64.exe'
+zip_target = dest/'TokenDepot-Indexer-0.4.0-rc6-Windows-11-x64.zip'
 checks = dest/'SHA256SUMS.txt'
 assert __debug__ and not any(p.exists() for p in (zip_target,checks))
 
@@ -22,7 +22,7 @@ for binary in [exe]:
 sys.argv=['check_windows_exe.py',str(exe)]
 payload=runpy.run_path(str(root/'tests/check_windows_exe.py'))['arc']
 files={exe.name:exe.read_bytes(),exe.name+'.sha256':stamp(exe).encode()}
-for path in ['README.md','TESTING.md','BUILD.md','docs/windows.svg','docs/ubuntu.svg']:
+for path in ['README.md','TESTING.md','BUILD.md','INDEXER-CHECKLIST.md','docs/windows.svg','docs/ubuntu.svg']:
     files[path]=(root/path).read_bytes()
 for name in payload.namelist():
     if 'license' in name.lower() or name=='NOTICE.txt':

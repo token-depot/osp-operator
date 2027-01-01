@@ -41,7 +41,7 @@ def contents(name):
 assert member(b'debian-binary')==b'2.0\n'
 ctrl=contents(b'control.tar.gz')
 assert set(ctrl)=={'control','prerm','preinst'}
-assert b'Package: td-osp\nVersion: 0.4.0~rc5\nArchitecture: amd64\n' in ctrl['control']
+assert b'Package: td-osp\nVersion: 0.4.0~rc6\nArchitecture: amd64\n' in ctrl['control']
 assert b'/etc/systemd/system/' in ctrl['prerm'] and b'/opt/td-osp' in ctrl['preinst']
 data=contents(b'data.tar.gz')
 assert not ar.read(1)
@@ -58,7 +58,7 @@ assert pins['node']=='33a44002e9325102d5c6b62ded489d780fa5de598991538bc3c8318771
 assert pins['kaspad']==json.loads((source/'release/upstream.json').read_text())['linux']['memberSha256']
 for n in ('kaspad','node'):
     assert files[n][:6]==b'\x7fELF\x02\x01' and files[n][18:20]==b'\x3e\x00'
-for packaged,original in [('setup.cjs','ubuntu.cjs'),('core.cjs','core.cjs'),('index/mainnet-witness.mjs','mainnet-witness.mjs')]:
+for packaged,original in [('setup.cjs','ubuntu.cjs'),('core.cjs','core.cjs'),('index/mainnet-witness.mjs','mainnet-witness.mjs'),('index/capture.mjs','capture.mjs'),('index/capture-worker.mjs','capture-worker.mjs')]:
     assert files[packaged]==(source/'setup'/original).read_bytes()
 assert files['index/managed.mjs'].endswith((source/'setup/managed-tail.mjs').read_bytes())
 print('PASS Ubuntu amd64, pinned runtimes, controls, source and',len(pins),'file hashes')

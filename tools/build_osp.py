@@ -15,7 +15,7 @@ import zipfile
 REPO = Path(__file__).resolve().parents[1]
 SRC = REPO / 'setup'
 PINS = json.loads((REPO / 'release/upstream.json').read_text())
-VERSION = '0.4.0~rc5'
+VERSION = '0.4.0~rc6'
 INDEX = 'kcc20-indexer-0.2.2'
 NODE = 'node-v24.24.0-'
 RUNTIMES = {
@@ -74,11 +74,50 @@ def indexer(assets, root):
     recovery=replace_once(recovery,'divided??(forward?await pairRead','divided??(forward&&!remote?await pairRead')
     recovery=replace_once(recovery,'?await witness(other,from,page,depth,parent,child,width(),pair?.peer):null;',
       '?remote?await (await other()).attest(from,page,depth,parent):await witness(other,from,page,depth,parent,child,width(),pair?.peer):null;')
+    # Capture full local evidence independently, then verify the same bodies
+    # under fresh path, identity, depth, peer and publication checks.
+    for module in ['capture.mjs','capture-worker.mjs']:
+        write(root/module,(SRC/module).read_bytes())
+    op = replace_once(op, "const stop = new AbortController();",
+        """const stop = new AbortController();
+  const capture = network==='mainnet'
+    ? startCapture(join(target,'capture.sqlite'),ledger.get('live').tip,url,log) : null;""")
+    op = replace_once(op,'remote:peer===automatic','remote:peer===automatic, capture')
+    op = replace_once(op,'if (filtered && error.code ===',"""if(error.code==='CAPTURE_WAIT'){
+          await delay(900); continue;
+        }
+        if (filtered && error.code ===""")
+    op = replace_once(op,'ledger.close();\n    await disconnect();','await capture?.stop();\n    ledger.close();\n    await disconnect();')
+    recovery=replace_once(recovery,'paired=false,remote=false','paired=false,remote=false,capture=null')
+    recovery=replace_once(recovery,'forward&&!remote?await pairRead','forward&&!remote&&!capture?await pairRead')
+    recovery=replace_once(recovery,'let page=pair?.page??await readPrefix',
+        'let page=capture?capture.read(parent.hash,summary):pair?.page??await readPrefix')
+    recovery=replace_once(recovery,"if(e.code==='TD_DEEP')return 'deep fork';",
+        "if(/^CAPTURE_[A-Z_]+$/.test(e.code))return e.code;\n  if(e.code==='TD_DEEP')return 'deep fork';")
+    recovery=replace_once(recovery,"const summary=forward","const summary=capture?capture.summary(parent.hash,path,width()):forward")
     path.write_text(recovery)
     write(root/'managed.mjs', op+(SRC/'managed-tail.mjs').read_text())
     chain = root/'packages/td-covenant-index/chain.mjs'
     raw = verify(chain.read_bytes(),'5e80afdbdc2ec35a6adf46359e16cfbe586f2ac7cfd13d3c7031b6aa84ab99c7').decode()
-    # Use the same two sessions as the writer, not a pair of probe sockets.
+    # Non-enumerable raw groups are private to local intake and cannot
+    # change the canonical wire format or enter a signed document.
+    raw = replace_once(raw,'if (!expired) return normalize(k, hash, reply);',
+        """if (!expired) {
+        const page=normalize(k,hash,reply);
+        return Object.defineProperty(page,'rows',{value:reply.chainBlockAcceptedTransactions.map(b=>b.acceptedTransactions)});
+      }""")
+    raw = replace_once(raw,'return {added,removed,sizes};',
+        "return Object.defineProperty({added,removed,sizes},'ids',{value:groups.map(g=>g.acceptedTransactionIds)});")
+    # Long witness outages can leave more than one probe window. Only
+    # truncate the added header suffix. Never truncate removals, Full or IDs.
+    raw=replace_once(raw,"const probe=(hash,minConfirmationCount=0)=>query(hash,async()=>hashes(hash,await bounded(",
+        """function boundedPath(hash,reply){
+    if(network==='mainnet'&&Array.isArray(reply.addedChainBlockHashes)&&reply.addedChainBlockHashes.length>16384)
+      return hashes(hash,{...reply,addedChainBlockHashes:reply.addedChainBlockHashes.slice(0,16384)});
+    return hashes(hash,reply);
+  }
+  const probe=(hash,minConfirmationCount=0)=>query(hash,async()=>boundedPath(hash,await bounded(""")
+    raw=replace_once(raw,".then(v=>hashes(from,v)):null",".then(v=>boundedPath(from,v)):null")
     chain.write_text(replace_once(raw, 'return Object.freeze({info,page,close,probe,header,prefix,controls,filtered,endpointUrl});',
         """async function identity() {
     const server=await bounded(primary.getServerInfo(),8000);
@@ -214,7 +253,7 @@ def exe(assets,work,out):
     with zipfile.ZipFile(build/'launch/payload.zip','x',compression=zipfile.ZIP_DEFLATED,compresslevel=4) as z:
         for p in sorted(root.rglob('*')):
             if p.is_file():z.writestr(zipfile.ZipInfo(p.relative_to(root).as_posix()),p.read_bytes(),compress_type=zipfile.ZIP_DEFLATED,compresslevel=4)
-    target=out/'TokenDepot-Indexer-0.4.0-rc4-win11-x64.exe'
+    target=out/'TokenDepot-Indexer-0.4.0-rc6-win11-x64.exe'
     if target.exists():raise FileExistsError(target)
     compile_go('launch',target)
     return target

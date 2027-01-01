@@ -1,6 +1,6 @@
 # Build and verify the operator pilot
 
-The package builder uses local archives and checks hashes before extraction. The Windows launcher and service are built from `setup/windows`. This checkout builds Ubuntu RC5. To reproduce the published Windows ZIP with its original documents, use the [RC4 checkout](https://github.com/token-depot/osp-operator/tree/v0.4.0-rc.4). The original Kaspa executable stays intact.
+The package builder uses local archives and checks hashes before extraction. The Windows launcher and service are built from `setup/windows`. This branch builds RC6 candidates for both platforms. Use the [RC5 checkout](https://github.com/token-depot/osp-operator/tree/v0.4.0-rc.5) for the published Ubuntu pilot. To reproduce the published Windows ZIP with its original documents, use the [RC4 checkout](https://github.com/token-depot/osp-operator/tree/v0.4.0-rc.4). The original Kaspa executable stays intact.
 
 ## Pinned inputs
 
@@ -15,7 +15,7 @@ Use an empty assets directory. Keep the original archive names.
 
 The [builder](tools/build_osp.py) pins the archive, license and adapter preimages. It checks the original source, adapts the entry point to a service, validates two connected node identities and packages the local reader. Windows uses a service-account check and same-directory write-through moves to publish each generation. Test observers and private connection details are excluded.
 
-## Rebuild Ubuntu RC5
+## Rebuild Ubuntu RC6
 
 The release used Python 3.13.5 on macOS with Node.js 24.1.0 for the fixture tests. The DEB contains the separately pinned Linux Node.js 24.24.0 runtime. Run from this checkout on a POSIX build host with `ASSETS` set to the absolute directory of pinned inputs. Use fresh output and staging directories outside the checkout. Compression can vary between toolchains.
 
@@ -24,17 +24,17 @@ set -eu
 : "${ASSETS:?Set ASSETS first}"
 export TMPDIR="$(mktemp -d)"
 export TD_BUILD_OUTPUT="$TMPDIR/out"
-export SOURCE_DATE_EPOCH=1798750934
-node --test tests/*.test.cjs
+export SOURCE_DATE_EPOCH=1798761600
+node --test tests/*.test.cjs tests/capture.test.mjs
 python3 -IB tests/exercise.py "$ASSETS"
 python3 -IB tools/build_osp.py deb "$ASSETS"
 python3 -IB tests/check_ubuntu_deb.py "$TD_BUILD_OUTPUT"/*.deb
 cat "$TD_BUILD_OUTPUT/SHA256SUMS.txt"
 ```
 
-The two release assets are `td-osp_0.4.0-rc5_amd64.deb` and `SHA256SUMS.txt`. The package manager version is `0.4.0~rc5`. The installer uses an unprivileged subprocess for read-only loopback detection. The independent HTTPS verifier runs separately.
+The two unsigned candidate outputs are `td-osp_0.4.0-rc6_amd64.deb` and `SHA256SUMS.txt`. The package manager version is `0.4.0~rc6`. The installer uses an unprivileged subprocess for read-only loopback detection. The independent HTTPS verifier runs separately.
 
-## Rebuild Windows RC4
+## Rebuild Windows RC6
 
 Use a POSIX build host with Python 3.13.5, Node.js 24.24.0 and, for Windows, Go 1.27.5. Keep inputs and output outside the source tree. The release was built on macOS. Exact compression and compiler outputs can vary by toolchain. Run the following from this checkout with `ASSETS` set to the absolute path of the assets directory. Use a new output directory for every build.
 
@@ -43,12 +43,12 @@ set -eu
 : "${ASSETS:?Set ASSETS first}"
 export TMPDIR="$(mktemp -d)"
 export TD_BUILD_OUTPUT="$TMPDIR/out"
-export SOURCE_DATE_EPOCH=1798750934
+export SOURCE_DATE_EPOCH=1798761600
 export GOROOT="$(go env GOROOT)"
 export GOPATH="$(go env GOPATH)"
 (cd setup/windows && go mod download && go mod verify)
 export GOPROXY=off
-node --test tests/*.test.cjs
+node --test tests/*.test.cjs tests/capture.test.mjs
 python3 -IB tests/exercise.py "$ASSETS"
 python3 -IB tools/build_osp.py exe "$ASSETS"
 python3 -IB tests/check_windows_exe.py "$TD_BUILD_OUTPUT"/*.exe
@@ -56,6 +56,16 @@ echo "$TD_BUILD_OUTPUT"
 ```
 
 Verify the EXE after extracting the release ZIP. The packaged Windows client includes a fixed HTTPS address for automatic Mainnet checks. The independent verification service runs separately.
+
+## Test the two extracted candidates
+
+Keep the DEB and EXE together with their checksum files in a clean directory named by `BUILT`. Run the following on a disposable Linux system with Node.js 24.24.0. These checks use local fixtures, ephemeral keys and loopback. The Windows modules run under Linux here. Test Windows installation in a separate guest.
+
+```sh
+export TD_BUILD_OUTPUT="$(mktemp -d)"
+python3 -IB tests/extract_packages.py "$BUILT"
+python3 -IB tests/replay_packages.py "$TD_BUILD_OUTPUT/windows" "$TD_BUILD_OUTPUT/ubuntu"
+```
 
 ## Scope and notices
 

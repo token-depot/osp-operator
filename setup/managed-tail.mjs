@@ -1,3 +1,4 @@
+import {startCapture} from './capture-worker.mjs';
 
 // This adapter is appended to the verified upstream operator at packaging time.
 // The service account has one private root, one fixed config and no shell inputs.

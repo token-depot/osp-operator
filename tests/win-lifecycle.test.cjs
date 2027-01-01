@@ -8,7 +8,7 @@ const vm=require('node:vm');
 const core=require('../setup/core.cjs'),store=require('../setup/storage.cjs');
 const file=process.env.PACKAGED_SETUP||join(__dirname,'../setup/win-setup.cjs');
 const body=readFileSync(file,'utf8').split('\nmain().then(')[0];
-const root='C:\\Program Files\\Token Depot Indexer 0.4.0-rc4';
+const root='C:\\Program Files\\Token Depot Indexer 0.4.0-rc6';
 const winDrive={kind:3,fs:'NTFS',drive:'T:',volume:'\\\\?\\Volume{e44d23f0-07fe-4327-916c-cfd1e6ff3223}\\',size:10**13,free:9*10**12};
 const opt={...winDrive,network:'mainnet',product:'indexer',action:'install',sources:{mainnet:{witness:core.local(48980)},'testnet-10':{witness:core.local(48981)}}};
 const idx='osp-indexer-mainnet',node='osp-node-mainnet';

@@ -5,7 +5,7 @@ const disk={kind:3,fs:'NTFS',drive:'T:',size:10_000_000_000_000,free:9_120_000_0
   volume:'\\\\?\\Volume{e44d23f0-07fe-4327-916c-cfd1e6ff3223}\\'};
 const opts={...disk,product:'indexer',network:'mainnet',action:'install',sources:{
   mainnet:{witness:'ws://127.0.0.1:48980/'},'testnet-10':{witness:'ws://127.0.0.1:48981/'}}};
-const root='C:\\Program Files\\Token Depot Indexer 0.4.0-rc4';
+const root='C:\\Program Files\\Token Depot Indexer 0.4.0-rc6';
 const items=store.select(opts);
 test('10 TB is kept at full precision and selection is explicit',()=>{
   assert.equal(store.choose(opts,[{...disk,drive:'C:'},disk],items),disk);
