@@ -5,9 +5,9 @@
 | Choose your computer | Download | Setup guide | Verify |
 | --- | --- | --- | --- |
 | Windows 11 x64 | [Windows ZIP · RC4](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.4/TokenDepot-Indexer-0.4.0-rc4-Windows-11-x64.zip) | [Windows instructions](#install-on-windows) | [SHA-256](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.4/SHA256SUMS.txt) |
-| Ubuntu 24.04 LTS amd64 | [Ubuntu DEB · RC5](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.5/td-osp_0.4.0-rc5_amd64.deb) | [Ubuntu instructions](#ubuntu-2404-lts) | [SHA-256](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.5/SHA256SUMS.txt) |
+| Ubuntu 24.04 LTS amd64 | [Ubuntu DEB · RC5](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.5/td-osp_0.4.0-rc5_amd64.deb) | [Ubuntu instructions](#ubuntu-2404-lts) | [Signatures](#verify-ubuntu-rc5) · [SHA-256](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.5/SHA256SUMS.txt) |
 
-These are **unsigned Mainnet pilot releases**. Check your download before running it and back up important data. The Indexer signs local updates covering KCC20 activity from the point it starts. A fresh node needs time to sync. [What we tested and what remains untested](TESTING.md)
+**Mainnet beta** [Verify the Ubuntu RC5 signatures](#verify-ubuntu-rc5) before installing. Windows RC4 remains unsigned. Check your download before running it and back up important data. The Indexer signs local updates covering KCC20 activity from the point it starts. A fresh node needs time to sync. [What we tested and what remains untested](TESTING.md)
 
 ## Install on Windows
 
@@ -42,19 +42,38 @@ Get-FileHash .\TokenDepot-Indexer-0.4.0-rc4-win11-x64.exe -Algorithm SHA256
 
 Match each result with the line for that file. The letters can be upper or lower case. A matching checksum checks file integrity. It cannot identify the publisher. Stop if anything differs or you are unsure of the source.
 
+## Verify Ubuntu RC5
+
+These detached signatures cover the original RC5 installer and its checksum file. Check both before installation. Double-clicking the installer skips this check.
+
+[Ubuntu installer](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.5/td-osp_0.4.0-rc5_amd64.deb) · [Installer signature](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.5/td-osp_0.4.0-rc5_amd64.deb.asc) · [Checksums](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.5/SHA256SUMS.txt) · [Checksum signature](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.5/SHA256SUMS.txt.asc) · [Token Depot public key](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.5/token-depot-release.asc)
+
+Save all five files in a new folder. Open that folder in Terminal and run each command separately. Stop if any command fails.
+
+```sh
+gpg --show-keys --with-fingerprint token-depot-release.asc
+```
+
+Check that you see exactly one public key. Compare its full fingerprint with the one on [Token Depot’s website](https://token-depot.com/help/ubuntu.html#fingerprint). Ignore spaces. Stop if it differs.
+
+`A518 61F1 5039 8228 FF4F 1CDB D92F 476D 61FF 847E`
+
+```sh
+gpg --dearmor < token-depot-release.asc > token-depot-release.gpg
+gpgv --keyring ./token-depot-release.gpg SHA256SUMS.txt.asc SHA256SUMS.txt
+gpgv --keyring ./token-depot-release.gpg td-osp_0.4.0-rc5_amd64.deb.asc td-osp_0.4.0-rc5_amd64.deb
+sha256sum -c SHA256SUMS.txt
+```
+
+Look for two “Good signature” messages from Token Depot Corp. (Software Releases) and “OK” beside the installer filename. If any check fails or a file is missing, stop before installing. Expected SHA-256 for the installer is `3327f46e5482e9a6b467bdaccf98662420730a655ec968f9fa59d4c15ca60b75`. The local key file stays in this folder. You do not need to import it into your personal keyring.
+
 ## Ubuntu 24.04 LTS
 
 **[Download the Ubuntu DEB · RC5](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.5/td-osp_0.4.0-rc5_amd64.deb)** · [SHA-256 file](https://github.com/token-depot/osp-operator/releases/download/v0.4.0-rc.5/SHA256SUMS.txt)
 
 Use a 64-bit Intel or AMD computer with Ubuntu 24.04 LTS and systemd. Start your existing v2.3.0 Mainnet node first if you have one. Allow **36 GiB free for Indexer only** or **136 GiB for Node + Indexer**, plus room for growth. For an earlier td-osp installation, keep using its original setup and retain your data. This package is for a new installation.
 
-1. **Check the download.** Open a terminal in the folder where you saved the DEB. Run the following command.
-
-   ```sh
-   sha256sum td-osp_0.4.0-rc5_amd64.deb
-   ```
-
-   The result must match `3327f46e5482e9a6b467bdaccf98662420730a655ec968f9fa59d4c15ca60b75`. Stop if it differs. The package is unsigned. A checksum checks file integrity and cannot establish who created it.
+1. **[Verify Ubuntu RC5](#verify-ubuntu-rc5).** Continue only after both signatures and the checksum pass.
 
 2. **Open setup.** Run each command in order. Stop if any step reports an error.
 
